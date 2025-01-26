@@ -1,0 +1,47 @@
+name: io_peripherals
+description: "Mobile application to use mobile i/o peripherals"
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  #  launcher icon
+  flutter_launcher_icons: ^0.14.3
+
+  #  routing
+  go_router: ^14.7.1
+  lottie: ^3.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/animations/
+
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: 'assets/icons/ic_launcher.png'
+  adaptive_icon_foreground: 'assets/icons/ic_launcher.png'
+  adaptive_icon_background: '#000000'
