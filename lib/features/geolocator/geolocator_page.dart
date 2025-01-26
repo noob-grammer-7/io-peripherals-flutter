@@ -5,6 +5,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
+import '../../core/constants/constants.dart';
+
 // getting current location
 Future<Position> _getCurrentLocation() async {
   bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -89,8 +91,14 @@ class _GeolocatorPageState extends State<GeolocatorPage> {
             spacing: 20.0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText.small(
-                  "The geolocator is responsible for determining the geographic location of the device using GPS, Wi-Fi, or cellular networks. It is widely used in navigation apps to track the device's real-time position, in location-based services like ride-sharing or delivery apps, and in fitness apps to record routes and distances traveled."),
+              // description
+              CustomText.regular(
+                AppConstants.sensors
+                    .firstWhere((sensor) => sensor['title'] == "barometer",
+                        orElse: () => {})['description']
+                    .toString(),
+              ),
+
               CustomText.regular("Latitude :: $lat"),
               CustomText.regular("Longitude :: $long"),
               ElevatedButton(

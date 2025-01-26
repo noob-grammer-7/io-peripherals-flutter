@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:io_peripherals/features/accelerometer/accelerometer_page.dart';
+import 'package:io_peripherals/core/constants/constants.dart';
+import 'package:io_peripherals/core/functions/functions.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,62 +20,27 @@ class HomePage extends StatelessWidget {
           child: Column(
             spacing: 16.0,
             children: [
-              // accelerometer
-              Card(
-                child: ListTile(
-                  onTap: () => context.push('/accelerometer'),
-                  title: CustomText.bold("Accelerometer"),
-                  subtitle: CustomText.small(
-                      "Measures acceleration forces acting on the device."),
-                  trailing: Icon(Icons.arrow_forward_ios),
-                ),
-              ),
+              ...AppConstants.sensors.map((sensor) {
+                bool isThreeLine = true;
 
-              // gyroscope
-              Card(
-                child: ListTile(
-                  isThreeLine: true,
-                  onTap: () => context.push('/gyroscope'),
-                  title: CustomText.bold("Gyroscope"),
-                  subtitle: CustomText.small(
-                      "Measures the device's angular velocity or rotational movement."),
-                  trailing: Icon(Icons.arrow_forward_ios),
-                ),
-              ),
+                if (sensor['title'] == "accelerometer" ||
+                    sensor['title'] == "magnetometer" ||
+                    sensor['title'] == "barometer") {
+                  isThreeLine = false;
+                }
 
-              // magnetometer
-              Card(
-                child: ListTile(
-                  isThreeLine: true,
-                  onTap: () => context.push('/magnetometer'),
-                  title: CustomText.bold("Magnetometer"),
-                  subtitle: CustomText.small(
-                      "Measures the strength and direction of magnetic fields."),
-                  trailing: Icon(Icons.arrow_forward_ios),
-                ),
-              ),
-
-              // barometer
-              Card(
-                child: ListTile(
-                  onTap: () => context.push('/barometer'),
-                  title: CustomText.bold("Barometer"),
-                  subtitle: CustomText.small("Measures atmospheric pressure."),
-                  trailing: Icon(Icons.arrow_forward_ios),
-                ),
-              ),
-
-              // geolocator
-              Card(
-                child: ListTile(
-                  isThreeLine: true,
-                  onTap: () => context.push('/geolocator'),
-                  title: CustomText.bold("Geolocator"),
-                  subtitle: CustomText.small(
-                      "Determines geographic location of the device using GPS, Wi-Fi, or cellular networks."),
-                  trailing: Icon(Icons.arrow_forward_ios),
-                ),
-              ),
+                return Card(
+                  child: ListTile(
+                    isThreeLine: isThreeLine,
+                    onTap: () =>
+                        context.push('/${sensor['title']!.toLowerCase()}'),
+                    title: CustomText.bold(
+                        AppFunctions.pascalCaseString(sensor['title'])),
+                    subtitle: CustomText.small(sensor['summary'].toString()),
+                    trailing: Icon(Icons.keyboard_arrow_right_rounded),
+                  ),
+                );
+              }),
 
               // error page
               OutlinedButton(

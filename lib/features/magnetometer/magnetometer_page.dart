@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../../core/constants/constants.dart';
+
 class MagnetometerPage extends StatefulWidget {
   const MagnetometerPage({super.key});
 
@@ -74,8 +76,13 @@ class _MagnetometerPageState extends State<MagnetometerPage> {
             spacing: 16.0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText.small(
-                  "A magnetometer in a mobile device measures the strength and direction of magnetic fields. It is primarily used to determine the device's orientation relative to the Earth's magnetic field, making it essential for features like the digital compass. Additionally, it enhances navigation apps by providing directional data and can even detect nearby metallic objects through magnetic field changes."),
+              // description
+              CustomText.regular(
+                AppConstants.sensors
+                    .firstWhere((sensor) => sensor['title'] == "magnetometer",
+                        orElse: () => {})['description']
+                    .toString(),
+              ),
 
               // error
               if (!hasMagnetometerSensor)

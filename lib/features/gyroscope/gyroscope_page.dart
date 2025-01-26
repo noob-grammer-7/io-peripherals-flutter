@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../../core/constants/constants.dart';
+
 class GyroscopePage extends StatefulWidget {
   const GyroscopePage({super.key});
 
@@ -75,8 +77,13 @@ class _GyroscopePageState extends State<GyroscopePage> {
             spacing: 16.0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText.small(
-                  "Measures the device's angular velocity or rotational movement. It detects changes in orientation, helping to track precise motion, such as turning or tilting, along multiple axes."),
+              // description
+              CustomText.regular(
+                AppConstants.sensors
+                    .firstWhere((sensor) => sensor['title'] == "gyroscope",
+                    orElse: () => {})['description']
+                    .toString(),
+              ),
 
               // error
               if (!hasGyroscopeSensor)

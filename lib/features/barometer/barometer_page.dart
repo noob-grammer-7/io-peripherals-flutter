@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../../core/constants/constants.dart';
 import '../../shared/widgets/custom_text_widget.dart';
 
 class BarometerPage extends StatefulWidget {
@@ -74,8 +75,14 @@ class _BarometerPageState extends State<BarometerPage> {
             spacing: 16.0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText.small(
-                  "A barometer is a sensor that measures atmospheric pressure. It is commonly used in mobile devices to determine altitude changes, such as when climbing stairs or hiking, making it useful for fitness tracking. It also improves GPS accuracy by providing elevation data and aids in weather forecasting by monitoring pressure changes to predict conditions like storms or clear skies."),
+              // description
+              CustomText.regular(
+                AppConstants.sensors
+                    .firstWhere((sensor) => sensor['title'] == "barometer",
+                        orElse: () => {})['description']
+                    .toString(),
+              ),
+
               if (!hasBarometerSensor)
                 CustomText.error(
                     "Your device doesn't have accelerometer sensor."),

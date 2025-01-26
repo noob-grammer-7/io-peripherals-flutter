@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:io_peripherals/core/constants/constants.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -105,8 +106,13 @@ class _AccelerometerPageState extends State<AccelerometerPage> {
             spacing: 16.0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText.small(
-                  "Measures acceleration forces acting on the device. These forces can be due to motion (e.g., shaking or tilting) or gravity. It detects changes in velocity and orientation."),
+              // description
+              CustomText.regular(
+                AppConstants.sensors
+                    .firstWhere((sensor) => sensor['title'] == "accelerometer",
+                        orElse: () => {})['description']
+                    .toString(),
+              ),
 
               if (!hasUserAccelerometerSensor)
                 CustomText.error(

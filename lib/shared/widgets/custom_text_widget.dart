@@ -9,6 +9,7 @@ class CustomText {
         text.toString(),
         style: TextStyle(
           fontSize: 16.0,
+          height: 1.3,
         ),
       ),
     );
@@ -18,7 +19,10 @@ class CustomText {
   static regular(text) {
     return Text(
       text.toString(),
-      style: TextStyle(fontSize: 18.0),
+      style: TextStyle(
+        fontSize: 18.0,
+        height: 1.5,
+      ),
     );
   }
 
@@ -28,6 +32,7 @@ class CustomText {
       text.toString(),
       style: TextStyle(
         fontSize: 19.0,
+        height: 1.3,
         fontWeight: FontWeight.bold,
       ),
     );
@@ -40,6 +45,7 @@ class CustomText {
       style: TextStyle(
         color: Colors.red,
         fontSize: 17.0,
+        height: 1.3,
       ),
     );
   }
