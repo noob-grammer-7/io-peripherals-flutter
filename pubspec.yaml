@@ -19,9 +19,19 @@ dependencies:
   #  routing
   go_router: ^14.7.1
   lottie: ^3.3.1
+
+  #  sensors :: accelerometer, gyroscope, barometer, magnetometer
   sensors_plus: ^6.1.1
+
+  #  geo-location
   geolocator: ^13.0.2
+
+  #  torch light
+  torch_light: ^1.1.0
+
+  #  launch url
   url_launcher: ^6.3.1
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -34,6 +44,7 @@ flutter:
 
   assets:
     - assets/animations/
+    - assets/audios/
 
   # fonts:
   #   - family: Schyler

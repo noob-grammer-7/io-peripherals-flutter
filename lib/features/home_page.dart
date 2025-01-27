@@ -25,7 +25,9 @@ class HomePage extends StatelessWidget {
 
                 if (sensor['title'] == "accelerometer" ||
                     sensor['title'] == "magnetometer" ||
-                    sensor['title'] == "barometer") {
+                    sensor['title'] == "barometer" ||
+                    sensor['title'] == "torch" ||
+                    sensor['title'] == "speaker") {
                   isThreeLine = false;
                 }
 

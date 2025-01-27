@@ -32,5 +32,17 @@ class AppConstants {
       'description':
           "The geolocator is responsible for determining the geographic location of the device using GPS, Wi-Fi, or cellular networks. It is widely used in navigation apps to track the device's real-time position, in location-based services like ride-sharing or delivery apps, and in fitness apps to record routes and distances traveled."
     },
+    {
+      'title': 'torch',
+      'summary': "Uses the device's camera flash LED as a flashlight.",
+      'description':
+          "The mobile torch utilizes the camera's LED flash to emit continuous light. It's commonly activated through quick settings, widgets, or apps and is essential for everyday tasks like finding objects or navigating in the dark.",
+    },
+    {
+      'title': 'speaker',
+      'summary': "Simply play sound",
+      'description':
+      "Simple play a sound.",
+    },
   ];
 }
