@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:io_peripherals/core/functions/functions.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
@@ -39,6 +40,11 @@ class GeolocatorPage extends StatefulWidget {
 }
 
 class _GeolocatorPageState extends State<GeolocatorPage> {
+  // variables
+  final title = "geolocator";
+  bool loading = false;
+  bool error = false;
+
   // longitude
   String long = "";
 
@@ -93,28 +99,40 @@ class _GeolocatorPageState extends State<GeolocatorPage> {
             children: [
               // description
               CustomText.regular(
-                AppConstants.sensors
-                    .firstWhere((sensor) => sensor['title'] == "barometer",
-                        orElse: () => {})['description']
-                    .toString(),
+                AppFunctions.getDescriptionByTitleFromList(
+                  list: AppConstants.sensors,
+                  title: title,
+                  key: 'description',
+                ),
               ),
 
               CustomText.regular("Latitude :: $lat"),
               CustomText.regular("Longitude :: $long"),
               ElevatedButton(
                 onPressed: () {
-                  _getCurrentLocation().then((value) {
-                    if (!mounted) return;
-                    setState(() {
-                      lat = value.latitude.toString();
-                      long = value.longitude.toString();
-                    });
+                  setState(() {
+                    loading = true;
+                  });
+                  _getCurrentLocation().then(
+                    (value) {
+                      if (!mounted) return;
+                      setState(() {
+                        lat = value.latitude.toString();
+                        long = value.longitude.toString();
+                      });
 
-                    _liveLocation();
+                      // _liveLocation();
+                    },
+                  );
+                  setState(() {
+                    loading = false;
                   });
                 },
                 child: const Text("Get current location"),
               ),
+
+              // getting geo-location
+              if (loading) CircularProgressIndicator(),
             ],
           ),
         ),

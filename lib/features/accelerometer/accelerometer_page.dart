@@ -4,6 +4,8 @@ import 'package:io_peripherals/core/constants/constants.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../../core/functions/functions.dart';
+
 class AccelerometerPage extends StatefulWidget {
   const AccelerometerPage({super.key});
 
@@ -13,6 +15,7 @@ class AccelerometerPage extends StatefulWidget {
 
 class _AccelerometerPageState extends State<AccelerometerPage> {
   // variables
+  final String title = "accelerometer";
   bool hasAccelerometerSensor = true;
   bool hasUserAccelerometerSensor = true;
 
@@ -108,12 +111,14 @@ class _AccelerometerPageState extends State<AccelerometerPage> {
             children: [
               // description
               CustomText.regular(
-                AppConstants.sensors
-                    .firstWhere((sensor) => sensor['title'] == "accelerometer",
-                        orElse: () => {})['description']
-                    .toString(),
+                AppFunctions.getDescriptionByTitleFromList(
+                  list: AppConstants.sensors,
+                  title: title,
+                  key: 'description',
+                ),
               ),
 
+              // error message
               if (!hasUserAccelerometerSensor)
                 CustomText.error(
                     "Your device doesn't have user accelerometer sensor."),

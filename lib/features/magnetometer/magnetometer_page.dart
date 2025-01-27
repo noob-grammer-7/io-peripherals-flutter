@@ -4,6 +4,7 @@ import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../core/constants/constants.dart';
+import '../../core/functions/functions.dart';
 
 class MagnetometerPage extends StatefulWidget {
   const MagnetometerPage({super.key});
@@ -14,6 +15,7 @@ class MagnetometerPage extends StatefulWidget {
 
 class _MagnetometerPageState extends State<MagnetometerPage> {
   // variables
+  final title = "magnetometer";
   bool hasMagnetometerSensor = true;
   static const Duration _ignoreDuration = Duration(milliseconds: 20);
 
@@ -78,10 +80,11 @@ class _MagnetometerPageState extends State<MagnetometerPage> {
             children: [
               // description
               CustomText.regular(
-                AppConstants.sensors
-                    .firstWhere((sensor) => sensor['title'] == "magnetometer",
-                        orElse: () => {})['description']
-                    .toString(),
+                AppFunctions.getDescriptionByTitleFromList(
+                  list: AppConstants.sensors,
+                  title: title,
+                  key: 'description',
+                ),
               ),
 
               // error

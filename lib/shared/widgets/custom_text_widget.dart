@@ -4,7 +4,7 @@ class CustomText {
   // small text
   static small(text) {
     return Opacity(
-      opacity: 0.7,
+      opacity: 0.8,
       child: Text(
         text.toString(),
         style: TextStyle(

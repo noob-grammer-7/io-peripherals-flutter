@@ -4,6 +4,7 @@ import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../core/constants/constants.dart';
+import '../../core/functions/functions.dart';
 
 class GyroscopePage extends StatefulWidget {
   const GyroscopePage({super.key});
@@ -14,6 +15,7 @@ class GyroscopePage extends StatefulWidget {
 
 class _GyroscopePageState extends State<GyroscopePage> {
   // variables
+  final String title = "gyroscope";
   bool hasGyroscopeSensor = true;
   static const Duration _ignoreDuration = Duration(milliseconds: 20);
 
@@ -78,11 +80,13 @@ class _GyroscopePageState extends State<GyroscopePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // description
+              // description
               CustomText.regular(
-                AppConstants.sensors
-                    .firstWhere((sensor) => sensor['title'] == "gyroscope",
-                    orElse: () => {})['description']
-                    .toString(),
+                AppFunctions.getDescriptionByTitleFromList(
+                  list: AppConstants.sensors,
+                  title: title,
+                  key: 'description',
+                ),
               ),
 
               // error

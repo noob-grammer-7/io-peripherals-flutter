@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:io_peripherals/core/functions/functions.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../core/constants/constants.dart';
@@ -15,6 +16,7 @@ class BarometerPage extends StatefulWidget {
 class _BarometerPageState extends State<BarometerPage> {
   // variables
   bool hasBarometerSensor = true;
+  final title = "barometer";
   static const Duration _ignoreDuration = Duration(milliseconds: 20);
 
   BarometerEvent? _barometerEvent;
@@ -77,15 +79,18 @@ class _BarometerPageState extends State<BarometerPage> {
             children: [
               // description
               CustomText.regular(
-                AppConstants.sensors
-                    .firstWhere((sensor) => sensor['title'] == "barometer",
-                        orElse: () => {})['description']
-                    .toString(),
+                AppFunctions.getDescriptionByTitleFromList(
+                  list: AppConstants.sensors,
+                  title: title,
+                  key: 'description',
+                ),
               ),
 
+              // error message
               if (!hasBarometerSensor)
-                CustomText.error(
-                    "Your device doesn't have accelerometer sensor."),
+                CustomText.error("Your device doesn't have barometer sensor."),
+
+              // results
               CustomText.regular(
                   "Pressure :: ${_barometerEvent?.pressure.toStringAsFixed(1)} hPa"),
               CustomText.regular(
