@@ -41,8 +41,13 @@ class AppConstants {
     {
       'title': 'speaker',
       'summary': "Simply play sound",
+      'description': "Simple play a sound.",
+    },
+    {
+      'title': 'local_auth',
+      'summary': "Local authentication.",
       'description':
-      "Simple play a sound.",
+          "This Flutter plugin provides means to perform local, on-device authentication of the user. On supported devices, this includes authentication with biometrics such as fingerprint or facial recognition.",
     },
   ];
 }

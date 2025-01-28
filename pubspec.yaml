@@ -31,7 +31,15 @@ dependencies:
 
   #  launch url
   url_launcher: ^6.3.1
+
+  #  speaker access
   audioplayers: ^6.1.0
+
+  #  local authentication :: fingerprint, face, weak & strong
+  local_auth: ^2.3.0
+
+  #  additional icons
+  font_awesome_flutter: ^10.8.0
 
 dev_dependencies:
   flutter_test:

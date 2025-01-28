@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:io_peripherals/core/functions/functions.dart';
 import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -122,6 +123,28 @@ class _GeolocatorPageState extends State<GeolocatorPage> {
                       });
 
                       // _liveLocation();
+                    },
+                  ).catchError(
+                    (e) {
+                      if (!context.mounted) return;
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          content: Column(
+                            spacing: 12.0,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CustomText.bold("Location service turned off"),
+                              CustomText.small(
+                                  "Please turn on the location service and try again."),
+                              OutlinedButton(
+                                onPressed: () => context.pop(),
+                                child: const Text("Close"),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
                     },
                   );
                   setState(() {

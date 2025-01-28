@@ -4,6 +4,7 @@ import 'package:io_peripherals/features/barometer/barometer_page.dart';
 import 'package:io_peripherals/features/geolocator/geolocator_page.dart';
 import 'package:io_peripherals/features/gyroscope/gyroscope_page.dart';
 import 'package:io_peripherals/features/home_page.dart';
+import 'package:io_peripherals/features/local_auth/local_auth_page.dart';
 import 'package:io_peripherals/features/magnetometer/magnetometer_page.dart';
 import 'package:io_peripherals/features/page_not_found.dart';
 import 'package:io_peripherals/features/speaker/speaker_page.dart';
@@ -59,6 +60,12 @@ class AppRouter {
       GoRoute(
         path: '/speaker',
         builder: (context, state) => SpeakerPage(),
+      ),
+
+      //   fingerprint
+      GoRoute(
+        path: '/local_auth',
+        builder: (context, state) => LocalAuthPage(),
       ),
     ],
     errorBuilder: (context, state) => PageNotFound(),

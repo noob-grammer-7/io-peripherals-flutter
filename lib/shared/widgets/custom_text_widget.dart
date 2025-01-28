@@ -49,4 +49,16 @@ class CustomText {
       ),
     );
   }
+
+//   success text
+  static success(text) {
+    return Text(
+      text.toString(),
+      style: TextStyle(
+        color: Colors.green,
+        fontSize: 17.0,
+        height: 1.3,
+      ),
+    );
+  }
 }
