@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:io_peripherals/core/constants/constants.dart';
-import 'package:io_peripherals/core/functions/functions.dart';
-import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
+import 'package:io_peripherals/core/models/peripheral.dart';
+import 'package:io_peripherals/shared/widgets/custom_text.dart';
+import 'package:io_peripherals/shared/widgets/peripheral_scaffold.dart';
 import 'package:torch_light/torch_light.dart';
 
 class TorchPage extends StatefulWidget {
@@ -14,94 +15,55 @@ class TorchPage extends StatefulWidget {
 }
 
 class _TorchPageState extends State<TorchPage> {
-  // title
-  bool torchAvailable = true;
-  bool torchOn = false;
-  final title = "torch";
+  bool _isOn = false;
+  String? _errorMessage;
 
-  // check torch availability
-  Future<bool> _isTorchAvailable(BuildContext context) async {
+  /// Switches the torch and returns an error message if that failed.
+  static Future<String?> _setTorch({required bool on}) async {
     try {
-      return await TorchLight.isTorchAvailable();
-    } on Exception catch (_) {
-      setState(() {
-        torchAvailable = true;
-      });
-      rethrow;
+      await (on ? TorchLight.enableTorch() : TorchLight.disableTorch());
+      return null;
+    } on EnableTorchNotAvailableException {
+      return "Your device doesn't have a torch.";
+    } on EnableTorchExistentUserException {
+      return 'The camera is in use by another app.';
+    } on DisableTorchExistentUserException {
+      return 'The camera is in use by another app.';
+    } on Exception catch (e) {
+      log('Could not switch the torch', error: e);
+      return 'Could not switch the torch.';
     }
   }
 
-// enable torch
-  Future<void> _enableTorch(BuildContext context) async {
-    // Enable torch and manage all kind of errors
-    try {
-      await TorchLight.enableTorch();
-    } on EnableTorchExistentUserException catch (e) {
-      // The camera is in use
-    } on EnableTorchNotAvailableException catch (e) {
-      // Torch was not detected
-    } on EnableTorchException catch (e) {
-      // Torch could not be enabled due to another error
-    }
-  }
+  Future<void> _toggleTorch() async {
+    final turnOn = !_isOn;
+    final errorMessage = await _setTorch(on: turnOn);
+    if (!mounted) return;
 
-// disable torch
-  Future<void> _disableTorch(BuildContext context) async {
-    // Disable torch and manage all kind of errors
-    try {
-      await TorchLight.disableTorch();
-    } on DisableTorchExistentUserException catch (e) {
-      // The camera is in use
-    } on DisableTorchNotAvailableException catch (e) {
-      // Torch was not detected
-    } on DisableTorchException catch (e) {
-      // Torch could not be disabled due to another error
-    }
-  }
-
-  // function
-  _toggleTorch() async {
-    torchOn ? await _disableTorch(context) : _enableTorch(context);
-    torchOn = !torchOn;
-    setState(() {});
+    setState(() {
+      _errorMessage = errorMessage;
+      if (errorMessage == null) _isOn = turnOn;
+    });
   }
 
   @override
   void dispose() {
-    _disableTorch(context);
+    // Always sent, as a request to turn the torch on may still be pending.
+    unawaited(_setTorch(on: false));
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Torch")),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            spacing: 20.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              //   description
-              CustomText.regular(
-                AppFunctions.getDescriptionByTitleFromList(
-                    list: AppConstants.sensors,
-                    title: title,
-                    key: 'description'),
-              ),
-
-              // toggle torch
-              ElevatedButton(
-                onPressed: () async {
-                  await _toggleTorch();
-                },
-                child: torchOn ? Text("Turn Off") : Text("Turn On"),
-              ),
-            ],
-          ),
+    return PeripheralScaffold(
+      peripheral: Peripheral.torch,
+      children: [
+        if (_errorMessage case final message?) CustomText.error(message),
+        ElevatedButton(
+          onPressed: _toggleTorch,
+          child: Text(_isOn ? 'Turn Off' : 'Turn On'),
         ),
-      ),
+      ],
     );
   }
 }

@@ -5,16 +5,13 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.6.1
+  sdk: ^3.7.0
 
 dependencies:
   flutter:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-
-  #  launcher icon
-  flutter_launcher_icons: ^0.14.3
 
   #  routing
   go_router: ^14.7.1
@@ -46,6 +43,9 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^5.0.0
+
+  #  launcher icon generator
+  flutter_launcher_icons: ^0.14.3
 
 flutter:
   uses-material-design: true

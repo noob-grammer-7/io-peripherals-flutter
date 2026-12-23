@@ -1,17 +1,12 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:io_peripherals/core/constants/constants.dart';
-import 'package:io_peripherals/core/functions/functions.dart';
-import 'package:io_peripherals/shared/widgets/custom_text_widget.dart';
+import 'package:io_peripherals/core/models/peripheral.dart';
+import 'package:io_peripherals/shared/widgets/custom_text.dart';
+import 'package:io_peripherals/shared/widgets/peripheral_scaffold.dart';
 import 'package:local_auth/local_auth.dart';
-
-enum _SupportState {
-  unknown,
-  supported,
-  unsupported,
-}
 
 class LocalAuthPage extends StatefulWidget {
   const LocalAuthPage({super.key});
@@ -21,213 +16,132 @@ class LocalAuthPage extends StatefulWidget {
 }
 
 class _LocalAuthPageState extends State<LocalAuthPage> {
-  // variables
-  final title = "local_auth";
-  final LocalAuthentication auth = LocalAuthentication();
-  _SupportState _supportState = _SupportState.unknown;
+  final _auth = LocalAuthentication();
+
+  // Null until the platform has answered.
+  bool? _isDeviceSupported;
   bool? _canCheckBiometrics;
   List<BiometricType>? _availableBiometrics;
-  String _authorized = 'Not Authorized';
+
+  String _status = 'Not Authorized';
   bool _isAuthenticating = false;
 
   @override
   void initState() {
     super.initState();
-    _checkBiometrics();
-    auth.isDeviceSupported().then(
-          (bool isSupported) => setState(() => _supportState = isSupported
-              ? _SupportState.supported
-              : _SupportState.unsupported),
-        );
+    unawaited(_checkSupport());
   }
 
-  Future<void> _checkBiometrics() async {
-    bool canCheckBiometrics = false;
+  Future<void> _checkSupport() async {
+    var isDeviceSupported = false;
+    var canCheckBiometrics = false;
     try {
-      canCheckBiometrics = await auth.canCheckBiometrics;
+      isDeviceSupported = await _auth.isDeviceSupported();
+      canCheckBiometrics = await _auth.canCheckBiometrics;
     } on PlatformException catch (e) {
-      log("Cannot check biometrics.");
+      log('Cannot check biometrics', error: e);
     }
     if (!mounted) return;
 
     setState(() {
+      _isDeviceSupported = isDeviceSupported;
       _canCheckBiometrics = canCheckBiometrics;
     });
   }
 
-  Future<void> _getAvailableBiometrics() async {
-    late List<BiometricType> availableBiometrics;
+  Future<void> _loadAvailableBiometrics() async {
+    var availableBiometrics = <BiometricType>[];
     try {
-      availableBiometrics = await auth.getAvailableBiometrics();
+      availableBiometrics = await _auth.getAvailableBiometrics();
     } on PlatformException catch (e) {
-      availableBiometrics = <BiometricType>[];
-      log("Exception : $e");
+      log('Cannot list biometrics', error: e);
     }
     if (!mounted) return;
 
+    setState(() => _availableBiometrics = availableBiometrics);
+  }
+
+  /// With [biometricOnly], a PIN, pattern or password is not accepted.
+  Future<void> _authenticate({bool biometricOnly = false}) async {
     setState(() {
-      _availableBiometrics = availableBiometrics;
+      _isAuthenticating = true;
+      _status = 'Authenticating';
     });
-  }
 
-  Future<void> _authenticate() async {
-    bool authenticated = false;
+    String status;
     try {
-      setState(() {
-        _isAuthenticating = true;
-        _authorized = 'Authenticating';
-      });
-      authenticated = await auth.authenticate(
-        localizedReason: 'Let OS determine authentication method',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-        ),
-      );
-      setState(() {
-        _isAuthenticating = false;
-      });
-    } on PlatformException catch (e) {
-      log("Exception : $e");
-      setState(() {
-        _isAuthenticating = false;
-        _authorized = 'Error - ${e.message}';
-      });
-      return;
-    }
-    if (!mounted) return;
-
-    setState(
-        () => _authorized = authenticated ? 'Authorized' : 'Not Authorized');
-  }
-
-  // fingerprint & face lock only
-  Future<void> _authenticateWithBiometrics() async {
-    bool authenticated = false;
-    try {
-      setState(() {
-        _isAuthenticating = true;
-        _authorized = 'Authenticating';
-      });
-      authenticated = await auth.authenticate(
+      final isAuthenticated = await _auth.authenticate(
         localizedReason:
-            'Scan your fingerprint (or face or whatever) to authenticate',
-        options: const AuthenticationOptions(
+            biometricOnly
+                ? 'Scan your fingerprint or face to authenticate'
+                : 'Authenticate to continue',
+        options: AuthenticationOptions(
           stickyAuth: true,
-          biometricOnly: true,
+          biometricOnly: biometricOnly,
         ),
       );
-      setState(() {
-        _isAuthenticating = false;
-        _authorized = 'Authenticating';
-      });
+      status = isAuthenticated ? 'Authorized' : 'Not Authorized';
     } on PlatformException catch (e) {
-      log("Exception : $e");
-      setState(() {
-        _isAuthenticating = false;
-        _authorized = 'Error - ${e.message}';
-      });
-      return;
+      log('Authentication failed', error: e);
+      status = 'Error - ${e.message}';
     }
     if (!mounted) return;
 
-    final String message = authenticated ? 'Authorized' : 'Not Authorized';
     setState(() {
-      _authorized = message;
+      _isAuthenticating = false;
+      _status = status;
     });
   }
 
   Future<void> _cancelAuthentication() async {
-    await auth.stopAuthentication();
+    await _auth.stopAuthentication();
+    if (!mounted) return;
+
     setState(() => _isAuthenticating = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Fingerprint")),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            spacing: 20.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              //   description
-              CustomText.regular(
-                AppFunctions.getDescriptionByTitleFromList(
-                  list: AppConstants.sensors,
-                  title: title,
-                  key: 'description',
-                ),
-              ),
+    final biometrics = _availableBiometrics?.map((type) => type.name);
 
-              // support details
-              if (_supportState == _SupportState.unknown)
-                const CircularProgressIndicator()
-              else if (_supportState == _SupportState.supported)
-                CustomText.success('This device is supported')
-              else
-                CustomText.error('This device is not supported'),
-
-              // check biometric
-              if (_canCheckBiometrics == null)
-                CircularProgressIndicator()
-              else
-                _canCheckBiometrics!
-                    ? CustomText.success('Can check biometric')
-                    : CustomText.success('Cannot check biometric'),
-
-              // available biometrics
-              Text('Available biometrics: $_availableBiometrics'),
-              ElevatedButton(
-                onPressed: _getAvailableBiometrics,
-                child: const Text('Get available biometrics'),
-              ),
-
-              Text('Current State: $_authorized'),
-              if (_isAuthenticating)
-                ElevatedButton(
-                  onPressed: _cancelAuthentication,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text('Cancel Authentication'),
-                      Icon(Icons.cancel),
-                    ],
-                  ),
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    ElevatedButton(
-                      onPressed: _authenticate,
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text('Authenticate'),
-                          Icon(Icons.perm_device_information),
-                        ],
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: _authenticateWithBiometrics,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(_isAuthenticating
-                              ? 'Cancel'
-                              : 'Authenticate: biometrics only'),
-                          const Icon(Icons.fingerprint),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+    return PeripheralScaffold(
+      peripheral: Peripheral.localAuth,
+      children: [
+        switch (_isDeviceSupported) {
+          null => const CircularProgressIndicator(),
+          true => const CustomText.success('This device is supported'),
+          false => const CustomText.error('This device is not supported'),
+        },
+        switch (_canCheckBiometrics) {
+          null => const CircularProgressIndicator(),
+          true => const CustomText.success('Can check biometrics'),
+          false => const CustomText.error('Cannot check biometrics'),
+        },
+        Text('Available biometrics: ${biometrics?.join(', ') ?? '-'}'),
+        ElevatedButton(
+          onPressed: _loadAvailableBiometrics,
+          child: const Text('Get available biometrics'),
         ),
-      ),
+        Text('Current state: $_status'),
+        if (_isAuthenticating)
+          ElevatedButton.icon(
+            onPressed: _cancelAuthentication,
+            icon: const Icon(Icons.cancel),
+            label: const Text('Cancel authentication'),
+          )
+        else ...[
+          ElevatedButton.icon(
+            onPressed: _authenticate,
+            icon: const Icon(Icons.perm_device_information),
+            label: const Text('Authenticate'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => _authenticate(biometricOnly: true),
+            icon: const Icon(Icons.fingerprint),
+            label: const Text('Authenticate: biometrics only'),
+          ),
+        ],
+      ],
     );
   }
 }
